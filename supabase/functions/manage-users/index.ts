@@ -8,6 +8,8 @@ const getAllowedOrigin = (req: Request): string => {
     "lovable.app",
     "lovable.dev",
     "localhost",
+    "web.app",
+    "firebaseapp.com",
   ];
   if (allowedPatterns.some((p) => origin.includes(p))) return origin;
   const siteUrl = Deno.env.get("SITE_URL");
@@ -22,6 +24,8 @@ const getCorsHeaders = (req: Request) => {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
   };
 };
+
+const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -77,16 +81,39 @@ serve(async (req) => {
         });
       }
 
-      // Update profile with tecnico_nome
-      await adminClient
-        .from("profiles")
-        .update({ tecnico_nome, full_name })
-        .eq("user_id", newUser.user.id);
+      // Wait for trigger to create profile, then update it (retry up to 5 times)
+      let profileUpdated = false;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const { error: updateErr, count } = await adminClient
+          .from("profiles")
+          .update({ tecnico_nome, full_name })
+          .eq("user_id", newUser.user.id);
+        if (!updateErr) {
+          profileUpdated = true;
+          break;
+        }
+        await delay(400);
+      }
 
-      // Set role
+      // Fallback: upsert profile directly if trigger didn't create it
+      if (!profileUpdated) {
+        await adminClient
+          .from("profiles")
+          .upsert({
+            user_id: newUser.user.id,
+            full_name,
+            tecnico_nome,
+            email,
+          });
+      }
+
+      // Set role (upsert to avoid conflict if trigger or other process created it)
       await adminClient
         .from("user_roles")
-        .insert({ user_id: newUser.user.id, role: role || "tecnico" });
+        .upsert(
+          { user_id: newUser.user.id, role: role || "tecnico" },
+          { onConflict: "user_id,role" }
+        );
 
       return new Response(JSON.stringify({ user: newUser.user }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -20,6 +20,7 @@ interface AuthContextType {
   loading: boolean;
   isAdmin: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -40,8 +41,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     profileFetchedRef.current = userId;
 
     const [profileRes, roleRes] = await Promise.all([
-      supabase.from("profiles").select("*").eq("user_id", userId).single(),
-      supabase.from("user_roles").select("role").eq("user_id", userId).single(),
+      supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", userId).maybeSingle(),
     ]);
 
     if (profileRes.data) {
@@ -49,6 +50,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     if (roleRes.data) {
       setRole(roleRes.data.role as AppRole);
+    } else {
+      // Role may not exist yet (inserted asynchronously by edge function).
+      // Retry once after a short delay.
+      setTimeout(async () => {
+        const { data } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (data) setRole(data.role as AppRole);
+      }, 1500);
     }
   };
 
@@ -94,6 +106,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error: error as Error | null };
   };
 
+  const signUp = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signUp({ email, password });
+    return { error: error as Error | null };
+  };
+
   const signOut = async () => {
     profileFetchedRef.current = null;
     await supabase.auth.signOut();
@@ -111,6 +128,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         loading,
         isAdmin: role === "admin",
         signIn,
+        signUp,
         signOut,
       }}
     >
