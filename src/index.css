@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 14% 96%;
+    --foreground: 220 13% 13%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 13% 13%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 13% 13%;
+
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 220 13% 13%;
+
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+
+    --accent: 239 84% 67%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 239 84% 67%;
+
+    --radius: 0.5rem;
+
+    /* Dashboard specific */
+    --sidebar-bg: 0 0% 100%;
+    --sidebar-shadow: 0 2px 5px rgba(0,0,0,0.1);
+
+    --stat-purple: 263 70% 58%;
+    --stat-purple-end: 263 56% 52%;
+    --stat-green: 145 63% 49%;
+    --stat-green-end: 145 55% 44%;
+    --stat-blue: 211 68% 57%;
+    --stat-blue-end: 211 62% 47%;
+    --stat-orange: 25 83% 57%;
+    --stat-orange-end: 25 77% 49%;
+
+    --chart-purple: 263 70% 58%;
+    --chart-green: 145 63% 49%;
+    --chart-blue: 211 68% 57%;
+    --chart-orange: 25 83% 57%;
+    --chart-amber: 38 92% 50%;
+
+    --team-border: 239 84% 67%;
+    --team-stat-green-bg: 152 82% 91%;
+    --team-stat-green-fg: 164 88% 20%;
+    --team-stat-blue-bg: 214 95% 93%;
+    --team-stat-blue-fg: 221 68% 37%;
+    --team-stat-orange-bg: 27 100% 88%;
+    --team-stat-orange-fg: 26 90% 30%;
+
+    --success-bg: 152 82% 91%;
+    --success-fg: 164 88% 20%;
+    --success-border: 142 77% 73%;
+    --warning-bg: 48 100% 89%;
+    --warning-border: 38 92% 50%;
+    --warning-fg: 26 90% 30%;
+    --error-bg: 0 100% 97%;
+    --error-border: 0 100% 90%;
+    --error-fg: 0 73% 41%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 13% 13%;
+    --sidebar-primary: 239 84% 67%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent-foreground: 220 13% 13%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 239 84% 67%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+}
+
+@layer components {
+  .stat-card-gradient-purple {
+    background: linear-gradient(135deg, hsl(var(--stat-purple)) 0%, hsl(var(--stat-purple-end)) 100%);
+  }
+  .stat-card-gradient-green {
+    background: linear-gradient(135deg, hsl(var(--stat-green)) 0%, hsl(var(--stat-green-end)) 100%);
+  }
+  .stat-card-gradient-blue {
+    background: linear-gradient(135deg, hsl(var(--stat-blue)) 0%, hsl(var(--stat-blue-end)) 100%);
+  }
+  .stat-card-gradient-orange {
+    background: linear-gradient(135deg, hsl(var(--stat-orange)) 0%, hsl(var(--stat-orange-end)) 100%);
+  }
+}
+
+@keyframes progress-pulse {
+  0% { width: 30%; }
+  50% { width: 70%; }
+  100% { width: 30%; }
+}
+
+@keyframes progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.animate-progress {
+  animation: progress linear forwards;
+}
